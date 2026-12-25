@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGIS Địa Chính & Quy Hoạch (VN-2000)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css" />
+  <!-- Google AdSense: Thay ca-pub-XXXXXXXXXXXXXXXX bằng mã Publisher của bạn -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 54px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+    .brand-badge {
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--accent); color: #fff; }
+    .tool-btn.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .main {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+    aside {
+      width: 340px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 15;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 12px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: none;
+    }
+    .tab-content.active { display: block; }
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .sub-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--panel-2);
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+    .sub-pane { display: none; }
+    .sub-pane.active { display: block; }
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent-dark); color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-group { display: flex; gap: 8px; margin-top: 8px; }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(15,23,42,0.7);
+      border: 1px dashed var(--border);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .result-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .result-box.error { border-color: var(--danger); color: #fca5a5; }
+    .result-box.success { border-color: var(--success); }
+    .layer-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .layer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .layer-head label {
+      margin: 0;
+      color: var(--text);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .layer-head input[type="checkbox"] { width: auto; }
+    .opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .opacity-row input[type="range"] { padding: 0; }
+    .map-wrap {
+      flex: 1;
+      position: relative;
+    }
+    #map { width: 100%; height: 100%; background: #0b1120; }
+    .coord-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      display: flex;
+      gap: 16px;
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+    .coord-bar span strong { color: var(--accent); }
+    .legend {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      z-index: 10;
+    }
+    .legend-title { font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); }
+    .ol-popup {
+      position: absolute;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-width: 270px;
+      max-width: 320px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      bottom: 16px;
+      left: -135px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .popup-closer {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .popup-closer:hover { color: #fff; }
+    .popup-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; padding-right: 16px; }
+    .popup-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .popup-table td { padding: 3px 0; border-bottom: 1px solid rgba(51,65,85,0.6); vertical-align: top; }
+    .popup-table td:first-child { color: var(--muted); width: 42%; padding-right: 6px; }
+    .copy-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 6px;
+      border-radius: 5px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .copy-btn:hover { background: var(--accent-dark); color: #fff; }
+    .sample-chip {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 8px;
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .sample-chip:hover { background: rgba(56,189,248,0.25); }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      margin-right: 5px;
+    }
+
+    .sidebar-bottom-widget {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .visitor-badge {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .visitor-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+    }
+    .online-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseGreen 1.8s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .visitor-count {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 13px;
+    }
+    .adsense-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .adsense-label {
+      width: 100%;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .adsense-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .adsense-close:hover { color: #fff; }
+    .adsense-placeholder {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+      padding: 6px 4px;
+    }
+
+    .wms-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wms-layer-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .switch-btn {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch-btn input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--border);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch-btn input:checked + .switch-slider {
+      background-color: var(--success);
+    }
+    .switch-btn input:checked + .switch-slider::before {
+      transform: translateX(20px);
+    }
+
+    .ol-hover-tooltip {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 11.5px;
+      line-height: 1.4;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 25;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      transform: translate(12px, -28px);
+      display: none;
+    }
+    .ol-hover-tooltip strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>WebGIS Địa Chính & Quy Hoạch</span>
+      <span class="brand-badge">VN-2000 • OpenLayers v9</span>
+    </div>
+    <div class="header-tools">
+      <button class="tool-btn" id="btnMeasureLine" title="Đo khoảng cách">Đo khoảng cách</button>
+      <button class="tool-btn" id="btnMeasureArea" title="Đo diện tích">Đo diện tích</button>
+      <button class="tool-btn" id="btnClearMeasure" title="Xóa hình đo">Xóa đo</button>
+      <button class="tool-btn" id="btnHome" title="Về khu vực Quy Nhơn">Về trung tâm</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-search">Tìm kiếm</button>
+        <button class="tab-btn" data-tab="tab-layers">Lớp bản đồ</button>
+        <button class="tab-btn" data-tab="tab-config">Cấu hình Biến</button>
+      </div>
+
+      <!-- TAB 1: TÌM KIẾM -->
+      <div class="tab-content active" id="tab-search">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" data-sub="sub-parcel">Thửa đất</button>
+          <button class="sub-tab-btn" data-sub="sub-dms">Tọa độ địa lý</button>
+        </div>
+
+        <!-- Tìm theo thửa đất -->
+        <div class="sub-pane active" id="sub-parcel">
+          <div class="form-group">
+            <label for="mapType">Loại bản đồ</label>
+            <select id="mapType">
+              <option value="all">Tất cả loại bản đồ</option>
+              <option value="diachinh">Bản đồ Địa chính</option>
+              <option value="quyhoach">Bản đồ Quy hoạch (QHC)</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label for="soTo">Số tờ</label>
+              <input type="text" id="soTo" placeholder="VD: 12" />
+            </div>
+            <div class="form-group">
+              <label for="soThua">Số thửa</label>
+              <input type="text" id="soThua" placeholder="VD: 101" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnSearchParcel">Tìm thửa đất</button>
+            <button class="btn btn-secondary" id="btnResetParcel" style="width:auto;">Đặt lại</button>
+          </div>
+          <div>
+            <span class="sample-chip" data-to="12" data-thua="101">Mẫu: Tờ 12 - Thửa 101</span>
+            <span class="sample-chip" data-to="12" data-thua="102">Mẫu: Tờ 12 - Thửa 102</span>
+            <span class="sample-chip" data-to="15" data-thua="205">Mẫu: Tờ 15 - Thửa 205</span>
+          </div>
+          <div id="parcelResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <!-- Tìm theo tọa độ địa lý DMS (copy từ Google Maps) -->
+        <div class="sub-pane" id="sub-dms">
+          <div class="hint">
+            Dán trực tiếp tọa độ copy từ <strong>Google Maps</strong> dạng Độ-Phút-Giây (DMS), ví dụ:<br />
+            <code>13°45'58.0"N 109°12'30.1"E</code><br />
+            (Hoặc dán độ thập phân: <code>13.766111, 109.208361</code>)
+          </div>
+          <div class="form-group">
+            <label for="dmsInput">Dán nhanh tọa độ (Google Maps / WGS-84)</label>
+            <input type="text" id="dmsInput" placeholder='VD: 13°45&#39;58.0"N 109°12&#39;30.1"E' />
+          </div>
+          <div class="form-group">
+            <label>Hoặc nhập riêng Vĩ độ (Bắc - N)</label>
+            <div class="row-3">
+              <input type="number" id="latD" placeholder="Độ (13)" />
+              <input type="number" id="latM" placeholder="Phút (45)" />
+              <input type="number" id="latS" step="any" placeholder="Giây (58.0)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Kinh độ (Đông - E)</label>
+            <div class="row-3">
+              <input type="number" id="lonD" placeholder="Độ (109)" />
+              <input type="number" id="lonM" placeholder="Phút (12)" />
+              <input type="number" id="lonS" step="any" placeholder="Giây (30.1)" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnSearchDms">Tìm & Ghim tọa độ</button>
+            <button class="btn btn-danger" id="btnClearPin" style="width:auto;">Xóa ghim</button>
+          </div>
+          <div>
+            <span class="sample-chip" id="sampleDms1">Mẫu: 13°45'58.0"N 109°12'30.1"E</span>
+            <span class="sample-chip" id="sampleDms2">Mẫu: 13°46'12.5"N 109°13'22.8"E</span>
+          </div>
+          <div id="dmsResult" class="result-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LỚP BẢN ĐỒ -->
+      <div class="tab-content" id="tab-layers">
+        <div class="layer-item">
+          <div class="layer-head">
+            <label><input type="checkbox" id="chkSatellite" checked /> Bản đồ nền Vệ tinh (Esri)</label>
+            <span style="font-size:11px; color:var(--success);">Overzoom 22</span>
+          </div>
+          <div class="opacity-row">
+            <span>Độ mờ</span>
+            <input type="range" id="opSatellite" min="0" max="1" step="0.05" value="1" />
+            <span id="valSatellite">100%</span>
+          </div>
+        </div>
+
+        <div class="layer-item">
+          <div class="layer-head">
+            <label><input type="checkbox" id="chkParcels" checked /> Lớp Thửa đất mẫu (Quy Nhơn)</label>
+          </div>
+          <div class="opacity-row">
+            <span>Độ mờ</span>
+            <input type="range" id="opParcels" min="0" max="1" step="0.05" value="0.85" />
+            <span id="valParcels">85%</span>
+          </div>
+        </div>
+
+        <div class="layer-item">
+          <div class="layer-head">
+            <label><input type="checkbox" id="chkWms" /> Lớp GeoServer WMS (Động)</label>
+            <span id="wmsBadge" style="font-size:11px; color:var(--muted);">Chưa áp dụng</span>
+          </div>
+          <div class="opacity-row">
+            <span>Độ mờ</span>
+            <input type="range" id="opWms" min="0" max="1" step="0.05" value="0.8" />
+            <span id="valWms">80%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CẤU HÌNH BIẾN GEOSERVER (RÚT GỌN) -->
+      <div class="tab-content" id="tab-config">
+        <div class="layer-item">
+          <div class="wms-toggle-row">
+            <span class="wms-layer-label">Núi Bà Hỏa</span>
+            <label class="switch-btn" title="Bật / Tắt lớp Núi Bà Hỏa">
+              <input type="checkbox" id="toggleWmsSwitch" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div id="wmsStatus" class="result-box" style="margin-top:10px;">
+          <span class="status-dot"></span>Đang dùng dữ liệu mẫu khu vực TP. Quy Nhơn.
+        </div>
+      </div>
+
+      <!-- SỐ NGƯỜI ĐANG TRUY CẬP & GOOGLE ADSENSE (CHUNG VỚI KHU VỰC TAB CONTENT) -->
+      <div class="sidebar-bottom-widget" id="sidebarBottomWidget">
+        <div class="visitor-badge" title="Số người đang truy cập (mô phỏng nội bộ)">
+          <div class="visitor-left">
+            <span class="online-pulse"></span>
+            <span>Đang truy cập</span>
+          </div>
+          <span class="visitor-count" id="onlineCount">1</span>
+        </div>
+
+        <div class="adsense-box" id="adsenseBox">
+          <div class="adsense-label">
+            <span>Quảng cáo • Google AdSense</span>
+            <button class="adsense-close" id="btnCloseAd" title="Ẩn quảng cáo">&times;</button>
+          </div>
+          <!-- Thay data-ad-client và data-ad-slot bằng mã AdSense thật của bạn -->
+          <ins class="adsbygoogle"
+               style="display:block; width:100%; height:60px;"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1234567890"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <div class="adsense-placeholder" id="adPlaceholder">
+            Khu vực hiển thị Google AdSense<br />
+            <code style="font-size:10px; color:var(--accent);">ca-pub-XXXXXXXXXXXXXXXX</code>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+
+      <div id="hoverTooltip" class="ol-hover-tooltip"></div>
+
+      <div id="popup" class="ol-popup" style="display:none;">
+        <span id="popup-closer" class="popup-closer">&times;</span>
+        <div id="popup-content"></div>
+      </div>
+
+      <div class="coord-bar">
+        <span><strong>VN-2000 (108°15'):</strong> <span id="coordVn2000">X: -- , Y: --</span></span>
+        <span><strong>WGS-84:</strong> <span id="coordWgs84">-- , --</span></span>
+      </div>
+
+      <div class="legend">
+        <div class="legend-title">Chú giải loại đất</div>
+        <div class="legend-item"><span class="swatch" style="background:rgba(244,114,182,0.55); border-color:#ec4899;"></span> ODT - Đất ở đô thị</div>
+        <div class="legend-item"><span class="swatch" style="background:rgba(251,146,60,0.55); border-color:#f97316;"></span> TMD - Thương mại dịch vụ</div>
+        <div class="legend-item"><span class="swatch" style="background:rgba(74,222,128,0.55); border-color:#22c55e;"></span> CX - Cây xanh công cộng</div>
+        <div class="legend-item"><span class="swatch" style="background:rgba(56,189,248,0.55); border-color:#0ea5e9;"></span> DGD - Giáo dục / Công cộng</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
+  <script>
+    // 1. ĐỊNH NGHĨA HỆ TỌA ĐỘ VN-2000 (7 tham số theo QĐ 05/2007/QĐ-BTNMT)
+    proj4.defs(
+      "VN2000_108_15",
+      "+proj=tmerc +lat_0=0 +lon_0=108.25 +k=0.9999 +x_0=500000 +y_0=0 +ellps=WGS84 " +
+      "+towgs84=-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278 " +
+      "+units=m +no_defs"
+    );
+    proj4.defs("EPSG:3405", "+proj=utm +zone=48 +ellps=WGS84 +towgs84=-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278 +units=m +no_defs");
+    proj4.defs("EPSG:3406", "+proj=utm +zone=49 +ellps=WGS84 +towgs84=-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278 +units=m +no_defs");
+    ol.proj.proj4.register(proj4);
+
+    let activeSrs = "VN2000_108_15";
+
+    // 2. DỮ LIỆU THỬA ĐẤT MẪU TẠI QUY NHƠN
+    const sampleParcelsGeoJSON = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: {
+            mapType: "diachinh",
+            soTo: "12",
+            soThua: "101",
+            loaiDat: "ODT",
+            tenLoaiDat: "Đất ở tại đô thị",
+            dienTich: 185.4,
+            chuSuDung: "Nguyễn Văn An",
+            diaChi: "Phường Quy Nhơn Nam, Tỉnh Gia Lai"
+          },
+          geometry: {
+            type: "Polygon",
+            coordinates: [[
+              [109.2185, 13.7824], [109.2192, 13.7824],
+              [109.2192, 13.7830], [109.2185, 13.7830],
+              [109.2185, 13.7824]
+            ]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            mapType: "diachinh",
+            soTo: "12",
+            soThua: "102",
+            loaiDat: "TMD",
+            tenLoaiDat: "Đất thương mại, dịch vụ",
+            dienTich: 320.0,
+            chuSuDung: "Công ty TNHH Biển Xanh",
+            diaChi: "Đường Lê Duẩn, Quy Nhơn"
+          },
+          geometry: {
+            type: "Polygon",
+            coordinates: [[
+              [109.2193, 13.7824], [109.2202, 13.7824],
+              [109.2202, 13.7831], [109.2193, 13.7831],
+              [109.2193, 13.7824]
+            ]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            mapType: "quyhoach",
+            soTo: "15",
+            soThua: "205",
+            loaiDat: "CX",
+            tenLoaiDat: "Đất cây xanh công cộng",
+            dienTich: 640.8,
+            chuSuDung: "UBND Phường quản lý",
+            diaChi: "Khu quy hoạch trung tâm"
+          },
+          geometry: {
+            type: "Polygon",
+            coordinates: [[
+              [109.2185, 13.7815], [109.2197, 13.7815],
+              [109.2197, 13.7822], [109.2185, 13.7822],
+              [109.2185, 13.7815]
+            ]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            mapType: "quyhoach",
+            soTo: "15",
+            soThua: "206",
+            loaiDat: "DGD",
+            tenLoaiDat: "Đất cơ sở giáo dục",
+            dienTich: 480.2,
+            chuSuDung: "Trường Tiểu học Mẫu",
+            diaChi: "Khu quy hoạch trung tâm"
+          },
+          geometry: {
+            type: "Polygon",
+            coordinates: [[
+              [109.2199, 13.7815], [109.2208, 13.7815],
+              [109.2208, 13.7822], [109.2199, 13.7822],
+              [109.2199, 13.7815]
+            ]]
+          }
+        }
+      ]
+    };
+
+    const landColors = {
+      ODT: { fill: "rgba(244,114,182,0.45)", stroke: "#ec4899" },
+      TMD: { fill: "rgba(251,146,60,0.45)", stroke: "#f97316" },
+      CX:  { fill: "rgba(74,222,128,0.45)", stroke: "#22c55e" },
+      DGD: { fill: "rgba(56,189,248,0.45)", stroke: "#0ea5e9" }
+    };
+
+    // 3. KHỞI TẠO CÁC LỚP BẢN ĐỒ
+    const satelliteLayer = new ol.layer.Tile({
+      preload: Infinity,
+      source: new ol.source.XYZ({
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        crossOrigin: "anonymous",
+        cacheSize: 512,
+        maxZoom: 18
+      })
+    });
+
+    const parcelSource = new ol.source.Vector({
+      features: new ol.format.GeoJSON().readFeatures(sampleParcelsGeoJSON, {
+        featureProjection: "EPSG:3857"
+      })
+    });
+
+    const parcelLayer = new ol.layer.Vector({
+      source: parcelSource,
+      opacity: 0.85,
+      style: (feature) => {
+        const c = landColors[feature.get("loaiDat")] || { fill: "rgba(148,163,184,0.4)", stroke: "#cbd5e1" };
+        return new ol.style.Style({
+          fill: new ol.style.Fill({ color: c.fill }),
+          stroke: new ol.style.Stroke({ color: c.stroke, width: 2 }),
+          text: new ol.style.Text({
+            text: `T${feature.get("soTo")}/${feature.get("soThua")}`,
+            fill: new ol.style.Fill({ color: "#ffffff" }),
+            stroke: new ol.style.Stroke({ color: "#0f172a", width: 3 }),
+            font: "bold 12px sans-serif"
+          })
+        });
+      }
+    });
+
+    const wmsLayer = new ol.layer.Tile({
+      visible: false,
+      opacity: 0.8
+    });
+
+    const highlightSource = new ol.source.Vector();
+    const highlightLayer = new ol.layer.Vector({
+      source: highlightSource,
+      style: new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: "#facc15", width: 3.5 }),
+        fill: new ol.style.Fill({ color: "rgba(250,204,21,0.22)" })
+      })
+    });
+
+    const pinSource = new ol.source.Vector();
+    const pinLayer = new ol.layer.Vector({
+      source: pinSource,
+      style: new ol.style.Style({
+        image: new ol.style.Circle({
+          radius: 9,
+          fill: new ol.style.Fill({ color: "#ef4444" }),
+          stroke: new ol.style.Stroke({ color: "#ffffff", width: 3 })
+        })
+      })
+    });
+
+    const measureSource = new ol.source.Vector();
+    const measureLayer = new ol.layer.Vector({
+      source: measureSource,
+      style: new ol.style.Style({
+        fill: new ol.style.Fill({ color: "rgba(56, 189, 248, 0.2)" }),
+        stroke: new ol.style.Stroke({ color: "#38bdf8", width: 2.5, lineDash: [6, 6] }),
+        image: new ol.style.Circle({
+          radius: 5,
+          fill: new ol.style.Fill({ color: "#38bdf8" })
+        })
+      })
+    });
+
+    const popupEl = document.getElementById("popup");
+    const popupContent = document.getElementById("popup-content");
+    const popupOverlay = new ol.Overlay({
+      element: popupEl,
+      autoPan: { animation: { duration: 250 } }
+    });
+
+    const HOME_CENTER = ol.proj.fromLonLat([109.2196, 13.7824]);
+    const map = new ol.Map({
+      target: "map",
+      layers: [satelliteLayer, wmsLayer, parcelLayer, highlightLayer, measureLayer, pinLayer],
+      overlays: [popupOverlay],
+      view: new ol.View({
+        center: HOME_CENTER,
+        zoom: 17,
+        maxZoom: 22
+      })
+    });
+
+    document.getElementById("popup-closer").onclick = () => {
+      popupEl.style.display = "none";
+      popupOverlay.setPosition(undefined);
+    };
+
+    // 4. HÀM CHUYỂN ĐỔI TỌA ĐỘ & ĐỊNH DẠNG DMS
+    function wgs84ToVn2000(lon, lat) {
+      const [easting, northing] = proj4("EPSG:4326", activeSrs, [lon, lat]);
+      return { x: northing, y: easting };
+    }
+
+    function decimalToDms(deg, isLat) {
+      const dir = isLat ? (deg >= 0 ? "N" : "S") : (deg >= 0 ? "E" : "W");
+      const abs = Math.abs(deg);
+      const d = Math.floor(abs);
+      const mFloat = (abs - d) * 60;
+      const m = Math.floor(mFloat);
+      const s = ((mFloat - m) * 60).toFixed(1);
+      return `${d}°${String(m).padStart(2, "0")}'${String(s).padStart(4, "0")}"${dir}`;
+    }
+
+    function parseGoogleCoord(text) {
+      const s = text.trim();
+      if (!s) return null;
+
+      // Dạng 1: DMS (ví dụ: 13°45'58.0"N 109°12'30.1"E)
+      const dmsRegex = /(\d{1,3})\s*[°d\s]\s*(\d{1,2})\s*['′m\s]\s*(\d{1,2}(?:\.\d+)?)\s*["″s]?\s*([NSns])\s*[,;\s]*(\d{1,3})\s*[°d\s]\s*(\d{1,2})\s*['′m\s]\s*(\d{1,2}(?:\.\d+)?)\s*["″s]?\s*([EWew])/;
+      const m = s.match(dmsRegex);
+      if (m) {
+        let lat = Number(m[1]) + Number(m[2]) / 60 + Number(m[3]) / 3600;
+        let lon = Number(m[5]) + Number(m[6]) / 60 + Number(m[7]) / 3600;
+        if (m[4].toUpperCase() === "S") lat = -lat;
+        if (m[8].toUpperCase() === "W") lon = -lon;
+        return { lat, lon };
+      }
+
+      // Dạng 2: Độ thập phân (ví dụ: 13.766111, 109.208361)
+      const decRegex = /^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/;
+      const m2 = s.match(decRegex);
+      if (m2) {
+        return { lat: Number(m2[1]), lon: Number(m2[2]) };
+      }
+      return null;
+    }
+
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.innerText;
+        btn.innerText = "Đã sao chép!";
+        setTimeout(() => (btn.innerText = old), 1200);
+      });
+    }
+
+    // 5. HIỂN THỊ TỌA ĐỘ KÉP & RÊ CHUỘT (HOVER) XEM THUỘC TÍNH LAYER
+    const hoverEl = document.getElementById("hoverTooltip");
+    const hoverOverlay = new ol.Overlay({
+      element: hoverEl,
+      offset: [0, 0],
+      positioning: "bottom-left",
+      stopEvent: false
+    });
+    map.addOverlay(hoverOverlay);
+
+    let lastWmsHoverTime = 0;
+    let lastWmsHoverKey = "";
+    let hoverAbortController = null;
+
+    function formatPropsTable(props, titleText) {
+      const entries = Object.entries(props || {}).filter(([k, v]) => v !== null && v !== undefined && String(v).trim() !== "");
+      if (!entries.length) return "";
+      const rows = entries.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+      return `
+        <div class="popup-title">${titleText}</div>
+        <table class="popup-table">${rows}</table>
+      `;
+    }
+
+    function buildWmsGetFeatureInfoUrl(coordinate, infoFormat) {
+      const source = wmsLayer.getSource();
+      if (!wmsLayer.getVisible() || !source || typeof source.getFeatureInfoUrl !== "function") {
+        return null;
+      }
+      const viewResolution = map.getView().getResolution();
+      const projCode = map.getView().getProjection().getCode();
+      const params = {
+        INFO_FORMAT: infoFormat,
+        FEATURE_COUNT: 5
+      };
+      const srcParams = source.getParams ? source.getParams() : {};
+      if (srcParams.VERSION === "1.3.0") {
+        params.CRS = projCode;
+      }
+      let url = source.getFeatureInfoUrl(coordinate, viewResolution, projCode, params);
+      if (url && srcParams.STYLES) {
+        url += `&STYLES=${encodeURIComponent(srcParams.STYLES)}`;
+      }
+      return url;
+    }
+
+    function fetchWmsFeatureInfo(coordinate, infoFormat, callback, options = {}) {
+      const url = buildWmsGetFeatureInfoUrl(coordinate, infoFormat);
+      if (!url) {
+        callback(null, "NO_URL");
+        return;
+      }
+      let controller = null;
+      if (options.useHoverAbort) {
+        if (hoverAbortController) hoverAbortController.abort();
+        hoverAbortController = new AbortController();
+        controller = hoverAbortController;
+      }
+      fetch(url, controller ? { signal: controller.signal } : {})
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.text();
+        })
+        .then((text) => callback(text, null))
+        .catch((err) => {
+          if (err && err.name === "AbortError") return;
+          callback(null, err ? err.message : "FETCH_ERR");
+        });
+    }
+
+    function parseWmsInfoText(rawText) {
+      if (!rawText) return null;
+      const trimmed = rawText.trim();
+
+      if (trimmed.startsWith("{")) {
+        try {
+          const json = JSON.parse(trimmed);
+          const feat = json.features && json.features[0];
+          if (feat && feat.properties) {
+            return {
+              title: feat.id || WMS_CONFIG.displayName,
+              props: feat.properties
+            };
+          }
+        } catch (_) {}
+      }
+
+      if (trimmed.startsWith("<")) {
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(trimmed, "text/xml");
+          const exceptionEl = doc.querySelector("ServiceException, ExceptionReport, Exception");
+          if (exceptionEl) {
+            return { errorText: exceptionEl.textContent.trim() };
+          }
+          const allEls = Array.from(doc.getElementsByTagName("*"));
+          const props = {};
+          allEls.forEach((el) => {
+            const local = el.localName || el.tagName;
+            if (["boundedBy", "Box", "Envelope", "Polygon", "MultiPolygon", "Point", "LineString", "coordinates", "posList", "FeatureCollection", "featureMember", "featureMembers", "lowerCorner", "upperCorner"].includes(local)) return;
+            if (el.children.length === 0 && el.textContent && el.textContent.trim() !== "") {
+              if (!["srsName"].includes(local) && !(local in props)) {
+                props[local] = el.textContent.trim();
+              }
+            }
+          });
+          if (Object.keys(props).length > 0) {
+            return { title: WMS_CONFIG.displayName, props };
+          }
+        } catch (_) {}
+      }
+
+      const plain = trimmed.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      if (!plain || /no features were found|exception|search returned no results/i.test(plain)) return null;
+      return { rawHtml: trimmed };
+    }
+
+    map.on("pointermove", (evt) => {
+      if (evt.dragging) {
+        hoverEl.style.display = "none";
+        return;
+      }
+      const [lon, lat] = ol.proj.toLonLat(evt.coordinate);
+      const vn = wgs84ToVn2000(lon, lat);
+      document.getElementById("coordVn2000").innerText = `X: ${vn.x.toFixed(2)} , Y: ${vn.y.toFixed(2)}`;
+      document.getElementById("coordWgs84").innerText = `${lat.toFixed(6)} , ${lon.toFixed(6)}`;
+
+      if (measureDraw) {
+        hoverEl.style.display = "none";
+        return;
+      }
+
+      const feature = map.forEachFeatureAtPixel(evt.pixel, (f, l) => (l === parcelLayer ? f : null));
+      if (feature) {
+        map.getTargetElement().style.cursor = "pointer";
+        hoverEl.innerHTML = `<strong>Tờ ${feature.get("soTo")} / Thửa ${feature.get("soThua")}</strong> • ${feature.get("loaiDat")} (${feature.get("dienTich")} m²)`;
+        hoverEl.style.display = "block";
+        hoverOverlay.setPosition(evt.coordinate);
+        return;
+      }
+
+      const source = wmsLayer.getSource();
+      if (wmsLayer.getVisible() && source && typeof source.getFeatureInfoUrl === "function") {
+        const now = Date.now();
+        const key = `${Math.round(evt.pixel[0] / 4)}_${Math.round(evt.pixel[1] / 4)}`;
+        if (now - lastWmsHoverTime > 180 && key !== lastWmsHoverKey) {
+          lastWmsHoverTime = now;
+          lastWmsHoverKey = key;
+          const hoverCoord = evt.coordinate.slice();
+
+          fetchWmsFeatureInfo(hoverCoord, "application/json", (text) => {
+            if (!wmsLayer.getVisible()) return;
+            const parsed = parseWmsInfoText(text);
+            if (parsed && parsed.props) {
+              const keys = Object.keys(parsed.props).slice(0, 3);
+              const summary = keys.map((k) => `${k}: <strong>${parsed.props[k]}</strong>`).join(" | ");
+              map.getTargetElement().style.cursor = "pointer";
+              hoverEl.innerHTML = summary || `<strong>${WMS_CONFIG.displayName}</strong>`;
+              hoverEl.style.display = "block";
+              hoverOverlay.setPosition(hoverCoord);
+              return;
+            }
+            fetchWmsFeatureInfo(hoverCoord, "text/xml", (xmlText) => {
+              if (!wmsLayer.getVisible()) return;
+              const xmlParsed = parseWmsInfoText(xmlText);
+              if (xmlParsed && xmlParsed.props) {
+                const keys = Object.keys(xmlParsed.props).slice(0, 3);
+                const summary = keys.map((k) => `${k}: <strong>${xmlParsed.props[k]}</strong>`).join(" | ");
+                map.getTargetElement().style.cursor = "pointer";
+                hoverEl.innerHTML = summary || `<strong>${WMS_CONFIG.displayName}</strong>`;
+                hoverEl.style.display = "block";
+                hoverOverlay.setPosition(hoverCoord);
+              } else {
+                map.getTargetElement().style.cursor = "";
+                hoverEl.style.display = "none";
+              }
+            }, { useHoverAbort: true });
+          }, { useHoverAbort: true });
+        }
+      } else {
+        map.getTargetElement().style.cursor = "";
+        hoverEl.style.display = "none";
+      }
+    });
+
+    // 6. CLICK XEM THUỘC TÍNH THỬA ĐẤT & LAYER WMS
+    let measureDraw = null;
+    map.on("singleclick", (evt) => {
+      if (measureDraw) return;
+      const feature = map.forEachFeatureAtPixel(evt.pixel, (f, l) => (l === parcelLayer ? f : null));
+      if (feature) {
+        showParcelPopup(feature, evt.coordinate);
+        return;
+      }
+
+      const source = wmsLayer.getSource();
+      if (wmsLayer.getVisible() && source && typeof source.getFeatureInfoUrl === "function") {
+        const [lon, lat] = ol.proj.toLonLat(evt.coordinate);
+        const vn = wgs84ToVn2000(lon, lat);
+        const copyStr = `VN-2000 X: ${vn.x.toFixed(2)}, Y: ${vn.y.toFixed(2)} | WGS-84: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+        fetchWmsFeatureInfo(evt.coordinate, "application/json", (text) => {
+          const parsed = parseWmsInfoText(text);
+          if (parsed && parsed.props) {
+            popupContent.innerHTML = `
+              ${formatPropsTable(parsed.props, `Thuộc tính: ${WMS_CONFIG.displayName}`)}
+              <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
+            `;
+            popupEl.style.display = "block";
+            popupOverlay.setPosition(evt.coordinate);
+          } else {
+            fetchWmsFeatureInfo(evt.coordinate, "text/html", (htmlText) => {
+              const fallback = parseWmsInfoText(htmlText);
+              if (fallback && fallback.rawHtml) {
+                popupContent.innerHTML = `
+                  <div class="popup-title">Thuộc tính: ${WMS_CONFIG.displayName}</div>
+                  <div style="max-height:180px; overflow:auto; font-size:11.5px;">${fallback.rawHtml}</div>
+                  <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
+                `;
+                popupEl.style.display = "block";
+                popupOverlay.setPosition(evt.coordinate);
+              }
+            });
+          }
+        });
+      }
+    });
+
+    function showParcelPopup(feature, coord) {
+      const [lon, lat] = ol.proj.toLonLat(coord);
+      const vn = wgs84ToVn2000(lon, lat);
+      const copyStr = `VN-2000 X: ${vn.x.toFixed(2)}, Y: ${vn.y.toFixed(2)} | WGS-84: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+      popupContent.innerHTML = `
+        <div class="popup-title">Thửa đất Tờ ${feature.get("soTo")} - Thửa ${feature.get("soThua")}</div>
+        <table class="popup-table">
+          <tr><td>Loại đất</td><td><strong>${feature.get("loaiDat")}</strong> - ${feature.get("tenLoaiDat")}</td></tr>
+          <tr><td>Diện tích</td><td>${feature.get("dienTich")} m²</td></tr>
+          <tr><td>Chủ sử dụng</td><td>${feature.get("chuSuDung")}</td></tr>
+          <tr><td>Địa chỉ</td><td>${feature.get("diaChi")}</td></tr>
+          <tr><td>VN-2000</td><td>X: ${vn.x.toFixed(2)}<br>Y: ${vn.y.toFixed(2)}</td></tr>
+          <tr><td>WGS-84</td><td>${decimalToDms(lat, true)} ${decimalToDms(lon, false)}</td></tr>
+        </table>
+        <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
+      `;
+      popupEl.style.display = "block";
+      popupOverlay.setPosition(coord);
+    }
+
+    // 7. TÌM KIẾM THỬA ĐẤT
+    function searchParcel() {
+      const mapType = document.getElementById("mapType").value;
+      const soTo = document.getElementById("soTo").value.trim();
+      const soThua = document.getElementById("soThua").value.trim();
+      const resBox = document.getElementById("parcelResult");
+      highlightSource.clear();
+
+      const found = parcelSource.getFeatures().find((f) => {
+        const okType = mapType === "all" || f.get("mapType") === mapType;
+        const okTo = !soTo || f.get("soTo") === soTo;
+        const okThua = !soThua || f.get("soThua") === soThua;
+        return okType && okTo && okThua;
+      });
+
+      if (!found) {
+        resBox.className = "result-box error";
+        resBox.innerText = "Không tìm thấy thửa đất phù hợp trong dữ liệu mẫu.";
+        resBox.style.display = "block";
+        return;
+      }
+
+      highlightSource.addFeature(found.clone());
+      const extent = found.getGeometry().getExtent();
+      map.getView().fit(extent, { padding: [80, 80, 80, 80], maxZoom: 19, duration: 500 });
+      const center = ol.extent.getCenter(extent);
+      showParcelPopup(found, center);
+
+      resBox.className = "result-box success";
+      resBox.innerHTML = `Đã tìm thấy <strong>Tờ ${found.get("soTo")} - Thửa ${found.get("soThua")}</strong> (${found.get("dienTich")} m² - ${found.get("loaiDat")}).`;
+      resBox.style.display = "block";
+    }
+
+    document.getElementById("btnSearchParcel").onclick = searchParcel;
+    document.getElementById("btnResetParcel").onclick = () => {
+      document.getElementById("soTo").value = "";
+      document.getElementById("soThua").value = "";
+      highlightSource.clear();
+      document.getElementById("parcelResult").style.display = "none";
+      popupEl.style.display = "none";
+    };
+    document.querySelectorAll(".sample-chip[data-to]").forEach((chip) => {
+      chip.onclick = () => {
+        document.getElementById("soTo").value = chip.dataset.to;
+        document.getElementById("soThua").value = chip.dataset.thua;
+        searchParcel();
+      };
+    });
+
+    // 8. TÌM KIẾM TỌA ĐỘ ĐỊA LÝ (DMS - COPY TỪ GOOGLE MAPS)
+    function searchDms() {
+      const resBox = document.getElementById("dmsResult");
+      const raw = document.getElementById("dmsInput").value.trim();
+      let lat = null, lon = null;
+
+      if (raw) {
+        const parsed = parseGoogleCoord(raw);
+        if (!parsed) {
+          resBox.className = "result-box error";
+          resBox.innerText = "Định dạng không hợp lệ. Hãy dán dạng: 13°45'58.0\"N 109°12'30.1\"E hoặc 13.766111, 109.208361";
+          resBox.style.display = "block";
+          return;
+        }
+        lat = parsed.lat;
+        lon = parsed.lon;
+      } else {
+        const ld = Number(document.getElementById("latD").value);
+        const lm = Number(document.getElementById("latM").value);
+        const ls = Number(document.getElementById("latS").value);
+        const od = Number(document.getElementById("lonD").value);
+        const om = Number(document.getElementById("lonM").value);
+        const os = Number(document.getElementById("lonS").value);
+        if (!ld || !od) {
+          resBox.className = "result-box error";
+          resBox.innerText = "Vui lòng dán chuỗi tọa độ hoặc nhập đủ Độ/Phút/Giây.";
+          resBox.style.display = "block";
+          return;
+        }
+        lat = ld + lm / 60 + ls / 3600;
+        lon = od + om / 60 + os / 3600;
+      }
+
+      if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        resBox.className = "result-box error";
+        resBox.innerText = "Giá trị Vĩ độ/Kinh độ nằm ngoài phạm vi hợp lệ.";
+        resBox.style.display = "block";
+        return;
+      }
+
+      const coord = ol.proj.fromLonLat([lon, lat]);
+      const vn = wgs84ToVn2000(lon, lat);
+      const dmsStr = `${decimalToDms(lat, true)} ${decimalToDms(lon, false)}`;
+
+      pinSource.clear();
+      pinSource.addFeature(new ol.Feature({ geometry: new ol.geom.Point(coord) }));
+      map.getView().animate({ center: coord, zoom: 18, duration: 500 });
+
+      const copyStr = `DMS: ${dmsStr} | WGS-84: ${lat.toFixed(6)}, ${lon.toFixed(6)} | VN-2000 X: ${vn.x.toFixed(2)}, Y: ${vn.y.toFixed(2)}`;
+      popupContent.innerHTML = `
+        <div class="popup-title">Vị trí đã ghim (WGS-84)</div>
+        <table class="popup-table">
+          <tr><td>DMS</td><td>${dmsStr}</td></tr>
+          <tr><td>Thập phân</td><td>${lat.toFixed(6)}, ${lon.toFixed(6)}</td></tr>
+          <tr><td>VN-2000</td><td>X: ${vn.x.toFixed(2)}<br>Y: ${vn.y.toFixed(2)}</td></tr>
+        </table>
+        <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
+      `;
+      popupEl.style.display = "block";
+      popupOverlay.setPosition(coord);
+
+      resBox.className = "result-box success";
+      resBox.innerHTML = `Đã ghim: <strong>${dmsStr}</strong><br>VN-2000: X=${vn.x.toFixed(2)}, Y=${vn.y.toFixed(2)}`;
+      resBox.style.display = "block";
+    }
+
+    document.getElementById("btnSearchDms").onclick = searchDms;
+    document.getElementById("btnClearPin").onclick = () => {
+      pinSource.clear();
+      document.getElementById("dmsInput").value = "";
+      document.getElementById("dmsResult").style.display = "none";
+      popupEl.style.display = "none";
+    };
+    document.getElementById("sampleDms1").onclick = () => {
+      document.getElementById("dmsInput").value = `13°45'58.0"N 109°12'30.1"E`;
+      searchDms();
+    };
+    document.getElementById("sampleDms2").onclick = () => {
+      document.getElementById("dmsInput").value = `13°46'12.5"N 109°13'22.8"E`;
+      searchDms();
+    };
+
+    // 9. BẬT / TẮT LỚP GEOSERVER WMS (DÙNG CẤU HÌNH MẶC ĐỊNH)
+    const WMS_CONFIG = {
+      baseUrl: "http://localhost:8080/geoserver",
+      workspace: "Map_quyhoach",
+      layerName: "quyhoach-nuibahoa",
+      displayName: "Núi Bà Hỏa",
+      style: "qhnuibahoa-style"
+    };
+    const toggleWmsSwitch = document.getElementById("toggleWmsSwitch");
+    const chkWms = document.getElementById("chkWms");
+    const wmsBadge = document.getElementById("wmsBadge");
+    const wmsStatus = document.getElementById("wmsStatus");
+
+    function updateWmsState(on) {
+      if (on) {
+        const wmsUrl = `${WMS_CONFIG.baseUrl}/${WMS_CONFIG.workspace}/wms`;
+        const source = new ol.source.TileWMS({
+          url: wmsUrl,
+          params: {
+            LAYERS: `${WMS_CONFIG.workspace}:${WMS_CONFIG.layerName}`,
+            STYLES: WMS_CONFIG.style,
+            TILED: true,
+            FORMAT: "image/png",
+            TRANSPARENT: true
+          },
+          serverType: "geoserver"
+        });
+        wmsLayer.setSource(source);
+        wmsLayer.setVisible(true);
+        chkWms.checked = true;
+        toggleWmsSwitch.checked = true;
+        wmsBadge.innerText = "Đang bật";
+        wmsBadge.style.color = "#22c55e";
+        wmsStatus.innerHTML = `<span class="status-dot"></span>Đang bật lớp: <strong>${WMS_CONFIG.displayName}</strong>`;
+      } else {
+        wmsLayer.setVisible(false);
+        chkWms.checked = false;
+        toggleWmsSwitch.checked = false;
+        wmsBadge.innerText = "Đang tắt";
+        wmsBadge.style.color = "var(--muted)";
+        wmsStatus.innerHTML = `Đã tắt lớp: <strong>${WMS_CONFIG.displayName}</strong>`;
+      }
+    }
+
+    toggleWmsSwitch.onchange = (e) => updateWmsState(e.target.checked);
+
+    // 10. QUẢN LÝ LỚP BẢN ĐỒ
+    function bindLayerControl(chkId, rangeId, valId, layer) {
+      document.getElementById(chkId).onchange = (e) => layer.setVisible(e.target.checked);
+      document.getElementById(rangeId).oninput = (e) => {
+        const v = Number(e.target.value);
+        layer.setOpacity(v);
+        document.getElementById(valId).innerText = `${Math.round(v * 100)}%`;
+      };
+    }
+    bindLayerControl("chkSatellite", "opSatellite", "valSatellite", satelliteLayer);
+    bindLayerControl("chkParcels", "opParcels", "valParcels", parcelLayer);
+    bindLayerControl("chkWms", "opWms", "valWms", wmsLayer);
+
+    // 11. CÔNG CỤ ĐO KHOẢNG CÁCH & DIỆN TÍCH
+    function startMeasure(type) {
+      stopMeasure();
+      measureDraw = new ol.interaction.Draw({ source: measureSource, type });
+      map.addInteraction(measureDraw);
+      document.getElementById(type === "LineString" ? "btnMeasureLine" : "btnMeasureArea").classList.add("active");
+
+      measureDraw.on("drawend", (evt) => {
+        const geom = evt.feature.getGeometry();
+        let text = "";
+        if (type === "LineString") {
+          const len = ol.sphere.getLength(geom);
+          text = len >= 1000 ? `${(len / 1000).toFixed(2)} km` : `${len.toFixed(2)} m`;
+        } else {
+          const area = ol.sphere.getArea(geom);
+          text = area >= 10000 ? `${(area / 10000).toFixed(3)} ha` : `${area.toFixed(2)} m²`;
+        }
+        evt.feature.setStyle(new ol.style.Style({
+          fill: new ol.style.Fill({ color: "rgba(56,189,248,0.22)" }),
+          stroke: new ol.style.Stroke({ color: "#38bdf8", width: 2.5 }),
+          text: new ol.style.Text({
+            text,
+            fill: new ol.style.Fill({ color: "#ffffff" }),
+            stroke: new ol.style.Stroke({ color: "#0f172a", width: 4 }),
+            font: "bold 13px sans-serif"
+          })
+        }));
+      });
+    }
+    function stopMeasure() {
+      if (measureDraw) {
+        map.removeInteraction(measureDraw);
+        measureDraw = null;
+      }
+      document.getElementById("btnMeasureLine").classList.remove("active");
+      document.getElementById("btnMeasureArea").classList.remove("active");
+    }
+    document.getElementById("btnMeasureLine").onclick = () => startMeasure("LineString");
+    document.getElementById("btnMeasureArea").onclick = () => startMeasure("Polygon");
+    document.getElementById("btnClearMeasure").onclick = () => {
+      stopMeasure();
+      measureSource.clear();
+    };
+    document.getElementById("btnHome").onclick = () => {
+      map.getView().animate({ center: HOME_CENTER, zoom: 17, duration: 400 });
+    };
+
+    // 12. CHUYỂN TAB & SUB-TAB
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+    document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".sub-tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".sub-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.sub).classList.add("active");
+      };
+    });
+
+    // 13. SỐ NGƯỜI ĐANG TRUY CẬP & GOOGLE ADSENSE
+    (function initVisitorAndAds() {
+      const countEl = document.getElementById("onlineCount");
+      const btnCloseAd = document.getElementById("btnCloseAd");
+      const adsenseBox = document.getElementById("adsenseBox");
+      const adPlaceholder = document.getElementById("adPlaceholder");
+
+      btnCloseAd.onclick = () => {
+        adsenseBox.style.display = "none";
+      };
+
+      const tabId = "tab_" + Math.random().toString(36).slice(2);
+      const activeTabs = new Set([tabId]);
+      let simulatedOffset = Math.floor(Math.random() * 5) + 2;
+
+      function renderCount() {
+        const total = Math.max(1, activeTabs.size + simulatedOffset);
+        countEl.innerText = total.toLocaleString("vi-VN") + " người";
+      }
+
+      if ("BroadcastChannel" in window) {
+        const ch = new BroadcastChannel("webgis_vn2000_online");
+        ch.onmessage = (e) => {
+          if (!e.data || !e.data.id) return;
+          if (e.data.type === "ping") {
+            activeTabs.add(e.data.id);
+            ch.postMessage({ type: "pong", id: tabId });
+            renderCount();
+          } else if (e.data.type === "pong") {
+            activeTabs.add(e.data.id);
+            renderCount();
+          } else if (e.data.type === "leave") {
+            activeTabs.delete(e.data.id);
+            renderCount();
+          }
+        };
+        ch.postMessage({ type: "ping", id: tabId });
+        window.addEventListener("beforeunload", () => {
+          ch.postMessage({ type: "leave", id: tabId });
+        });
+      }
+
+      renderCount();
+      setInterval(() => {
+        const delta = Math.random() > 0.5 ? 1 : -1;
+        simulatedOffset = Math.max(0, Math.min(25, simulatedOffset + delta));
+        renderCount();
+      }, 12000);
+
+      try {
+        const ins = adsenseBox.querySelector("ins.adsbygoogle");
+        const client = ins ? ins.getAttribute("data-ad-client") : "";
+        if (client && !client.includes("XXXX")) {
+          adPlaceholder.style.display = "none";
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        }
+      } catch (err) {
+        console.warn("AdSense chưa sẵn sàng:", err);
+      }
+    })();
+  </script>
+</body>
+</html>
