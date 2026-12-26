@@ -267,7 +267,7 @@
     }
     .legend-title { font-weight: 700; margin-bottom: 6px; color: #fff; }
     .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
     .ol-popup {
       position: absolute;
       background: var(--panel);
@@ -417,16 +417,91 @@
       padding: 6px 4px;
     }
 
+    /* CSS NHÓM LAYER (ACCORDION BUNG RA / THU VÀO) */
+    .wms-group {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .wms-group-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .wms-group-header:hover {
+      background: #2f4059;
+    }
+    .wms-group-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wms-group-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .wms-group-arrow {
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .wms-group.collapsed .wms-group-arrow {
+      transform: rotate(-90deg);
+    }
+    .wms-group-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wms-group.collapsed .wms-group-body {
+      display: none;
+    }
+    .wms-layer-card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 7px;
+      padding: 9px 10px;
+    }
     .wms-toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
+    .wms-layer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
     .wms-layer-label {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text);
+    }
+    .wms-layer-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .switch-btn {
       position: relative;
@@ -612,8 +687,8 @@
 
         <div class="layer-item">
           <div class="layer-head">
-            <label><input type="checkbox" id="chkWms" /> Lớp GeoServer WMS (Động)</label>
-            <span id="wmsBadge" style="font-size:11px; color:var(--muted);">Chưa áp dụng</span>
+            <label><input type="checkbox" id="chkWms" /> Tất cả lớp GeoServer WMS</label>
+            <span id="wmsBadge" style="font-size:11px; color:var(--muted);">0 đang bật</span>
           </div>
           <div class="opacity-row">
             <span>Độ mờ</span>
@@ -623,23 +698,15 @@
         </div>
       </div>
 
-      <!-- TAB 3: CẤU HÌNH BIẾN GEOSERVER (RÚT GỌN) -->
+      <!-- TAB 3: CẤU HÌNH BIẾN GEOSERVER (NHIỀU LAYER THEO NHÓM BUNG RA / THU VÀO) -->
       <div class="tab-content" id="tab-config">
-        <div class="layer-item">
-          <div class="wms-toggle-row">
-            <span class="wms-layer-label">Núi Bà Hỏa</span>
-            <label class="switch-btn" title="Bật / Tắt lớp Núi Bà Hỏa">
-              <input type="checkbox" id="toggleWmsSwitch" />
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-        </div>
+        <div id="wmsGroupsContainer"></div>
         <div id="wmsStatus" class="result-box" style="margin-top:10px;">
-          <span class="status-dot"></span>Đang dùng dữ liệu mẫu khu vực TP. Quy Nhơn.
+          <span class="status-dot"></span>Chọn bật một hoặc nhiều lớp quy hoạch theo từng tỉnh ở trên.
         </div>
       </div>
 
-      <!-- SỐ NGƯỜI ĐANG TRUY CẬP & GOOGLE ADSENSE (CHUNG VỚI KHU VỰC TAB CONTENT) -->
+      <!-- SỐ NGƯỜI ĐANG TRUY CẬP & GOOGLE ADSENSE -->
       <div class="sidebar-bottom-widget" id="sidebarBottomWidget">
         <div class="visitor-badge" title="Số người đang truy cập (mô phỏng nội bộ)">
           <div class="visitor-left">
@@ -654,7 +721,6 @@
             <span>Quảng cáo • Google AdSense</span>
             <button class="adsense-close" id="btnCloseAd" title="Ẩn quảng cáo">&times;</button>
           </div>
-          <!-- Thay data-ad-client và data-ad-slot bằng mã AdSense thật của bạn -->
           <ins class="adsbygoogle"
                style="display:block; width:100%; height:60px;"
                data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
@@ -696,6 +762,8 @@
         <div class="legend-item"><span class="swatch" style="background:#0018f9; border-color:rgba(255,255,255,0.4);"></span> Đất Sông Suối</div>
         <div class="legend-item"><span class="swatch" style="background:#dc1414; border-color:rgba(255,255,255,0.4);"></span> Đất Tôn Giáo</div>
       </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
@@ -712,6 +780,79 @@
     ol.proj.proj4.register(proj4);
 
     let activeSrs = "VN2000_108_15";
+
+    // =========================================================================
+    // CẤU HÌNH NHIỀU LAYER GEOSERVER WMS THEO NHÓM (BUNG RA / THU VÀO)
+    // Bạn chỉ cần thêm / sửa các nhóm và layer trong mảng WMS_GROUPS dưới đây
+    // =========================================================================
+    const DEFAULT_GEOSERVER_URL = "http://localhost:8080/geoserver";
+
+    const WMS_GROUPS = [
+      {
+        groupId: "gia_lai",
+        groupName: "Tỉnh Gia Lai",
+        expanded: true, // true = mặc định bung ra, false = mặc định thu vào
+        layers: [
+          {
+            id: "gl_quynhonnam",
+            baseUrl: DEFAULT_GEOSERVER_URL,
+            workspace: "Map_quyhoach",
+            layerName: "quynhonnam-ex",
+            displayName: "Quy Nhơn Nam",
+            description: "Quy hoạch Phường Quy Nhơn Nam",
+            style: "qhnuibahoa-style",
+            visible: false
+          },
+          {
+            id: "gl_nuibahoa",
+            baseUrl: DEFAULT_GEOSERVER_URL,
+            workspace: "Map_quyhoach",
+            layerName: "bh03sddxhsa0polygon_exportfeatures",
+            displayName: "Núi Bà Hỏa",
+            description: "Quy hoạch khu vực Núi Bà Hỏa",
+            style: "qhnuibahoa-style",
+            visible: false
+          },
+          {
+            id: "gl_nhonchau",
+            baseUrl: DEFAULT_GEOSERVER_URL,
+            workspace: "Map_quyhoach",
+            layerName: "qh-nhonchau",
+            displayName: "Xã Nhơn Châu",
+            description: "Quy hoạch Xã Nhơn Châu",
+            style: "qhnuibahoa-style",
+            visible: false
+          }
+        ]
+      },
+      {
+        groupId: "quang_ngai",
+        groupName: "Tỉnh Quảng Ngãi",
+        expanded: false, // mặc định thu vào
+        layers: [
+          {
+            id: "qn_tpquangngai",
+            baseUrl: DEFAULT_GEOSERVER_URL,
+            workspace: "Map_quyhoach",
+            layerName: "quangngai-qhc",
+            displayName: "TP. Quảng Ngãi (Mẫu)",
+            description: "Thay bằng layerName thực tế trên GeoServer",
+            style: "",
+            visible: false
+          },
+          {
+            id: "qn_binhson",
+            baseUrl: DEFAULT_GEOSERVER_URL,
+            workspace: "Map_quyhoach",
+            layerName: "binhson-qh",
+            displayName: "Khu vực Bình Sơn (Mẫu)",
+            description: "Thay bằng layerName thực tế trên GeoServer",
+            style: "",
+            visible: false
+          }
+        ]
+      }
+    ];
 
     // 2. DỮ LIỆU THỬA ĐẤT MẪU TẠI QUY NHƠN
     const sampleParcelsGeoJSON = {
@@ -846,10 +987,12 @@
       }
     });
 
-    const wmsLayer = new ol.layer.Tile({
-      visible: false,
+    // Nhóm quản lý tất cả các layer GeoServer WMS động
+    const wmsLayerGroup = new ol.layer.Group({
+      layers: [],
       opacity: 0.8
     });
+    const wmsLayerMap = new Map(); // id -> { config, olLayer }
 
     const highlightSource = new ol.source.Vector();
     const highlightLayer = new ol.layer.Vector({
@@ -895,7 +1038,7 @@
     const HOME_CENTER = ol.proj.fromLonLat([109.2196, 13.7824]);
     const map = new ol.Map({
       target: "map",
-      layers: [satelliteLayer, wmsLayer, parcelLayer, highlightLayer, measureLayer, pinLayer],
+      layers: [satelliteLayer, wmsLayerGroup, parcelLayer, highlightLayer, measureLayer, pinLayer],
       overlays: [popupOverlay],
       view: new ol.View({
         center: HOME_CENTER,
@@ -929,7 +1072,6 @@
       const s = text.trim();
       if (!s) return null;
 
-      // Dạng 1: DMS (ví dụ: 13°45'58.0"N 109°12'30.1"E)
       const dmsRegex = /(\d{1,3})\s*[°d\s]\s*(\d{1,2})\s*['′m\s]\s*(\d{1,2}(?:\.\d+)?)\s*["″s]?\s*([NSns])\s*[,;\s]*(\d{1,3})\s*[°d\s]\s*(\d{1,2})\s*['′m\s]\s*(\d{1,2}(?:\.\d+)?)\s*["″s]?\s*([EWew])/;
       const m = s.match(dmsRegex);
       if (m) {
@@ -940,7 +1082,6 @@
         return { lat, lon };
       }
 
-      // Dạng 2: Độ thập phân (ví dụ: 13.766111, 109.208361)
       const decRegex = /^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/;
       const m2 = s.match(decRegex);
       if (m2) {
@@ -957,7 +1098,7 @@
       });
     }
 
-    // 5. HIỂN THỊ TỌA ĐỘ KÉP & RÊ CHUỘT (HOVER) XEM THUỘC TÍNH LAYER
+    // 5. HIỂN THỊ TỌA ĐỘ KÉP & RÊ CHUỘT (HOVER) XEM THUỘC TÍNH CÁC LAYER WMS ĐANG BẬT
     const hoverEl = document.getElementById("hoverTooltip");
     const hoverOverlay = new ol.Overlay({
       element: hoverEl,
@@ -981,9 +1122,20 @@
       `;
     }
 
-    function buildWmsGetFeatureInfoUrl(coordinate, infoFormat) {
-      const source = wmsLayer.getSource();
-      if (!wmsLayer.getVisible() || !source || typeof source.getFeatureInfoUrl !== "function") {
+    function getActiveWmsEntries() {
+      if (!wmsLayerGroup.getVisible()) return [];
+      const active = [];
+      wmsLayerMap.forEach((entry) => {
+        if (entry.olLayer.getVisible() && entry.olLayer.getSource()) {
+          active.push(entry);
+        }
+      });
+      return active.reverse(); // Ưu tiên layer hiển thị trên cùng
+    }
+
+    function buildWmsGetFeatureInfoUrl(olLayer, coordinate, infoFormat) {
+      const source = olLayer.getSource();
+      if (!olLayer.getVisible() || !source || typeof source.getFeatureInfoUrl !== "function") {
         return null;
       }
       const viewResolution = map.getView().getResolution();
@@ -1003,31 +1155,7 @@
       return url;
     }
 
-    function fetchWmsFeatureInfo(coordinate, infoFormat, callback, options = {}) {
-      const url = buildWmsGetFeatureInfoUrl(coordinate, infoFormat);
-      if (!url) {
-        callback(null, "NO_URL");
-        return;
-      }
-      let controller = null;
-      if (options.useHoverAbort) {
-        if (hoverAbortController) hoverAbortController.abort();
-        hoverAbortController = new AbortController();
-        controller = hoverAbortController;
-      }
-      fetch(url, controller ? { signal: controller.signal } : {})
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.text();
-        })
-        .then((text) => callback(text, null))
-        .catch((err) => {
-          if (err && err.name === "AbortError") return;
-          callback(null, err ? err.message : "FETCH_ERR");
-        });
-    }
-
-    function parseWmsInfoText(rawText) {
+    function parseWmsInfoText(rawText, fallbackTitle) {
       if (!rawText) return null;
       const trimmed = rawText.trim();
 
@@ -1037,7 +1165,7 @@
           const feat = json.features && json.features[0];
           if (feat && feat.properties) {
             return {
-              title: feat.id || WMS_CONFIG.displayName,
+              title: feat.id || fallbackTitle,
               props: feat.properties
             };
           }
@@ -1064,14 +1192,36 @@
             }
           });
           if (Object.keys(props).length > 0) {
-            return { title: WMS_CONFIG.displayName, props };
+            return { title: fallbackTitle, props };
           }
         } catch (_) {}
       }
 
       const plain = trimmed.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       if (!plain || /no features were found|exception|search returned no results/i.test(plain)) return null;
-      return { rawHtml: trimmed };
+      return { rawHtml: trimmed, title: fallbackTitle };
+    }
+
+    async function queryFirstActiveWmsFeature(coordinate, formats, signal) {
+      const entries = getActiveWmsEntries();
+      for (const entry of entries) {
+        for (const fmt of formats) {
+          const url = buildWmsGetFeatureInfoUrl(entry.olLayer, coordinate, fmt);
+          if (!url) continue;
+          try {
+            const res = await fetch(url, signal ? { signal } : {});
+            if (!res.ok) continue;
+            const text = await res.text();
+            const parsed = parseWmsInfoText(text, entry.config.displayName);
+            if (parsed && (parsed.props || parsed.rawHtml)) {
+              return { entry, parsed };
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return { aborted: true };
+          }
+        }
+      }
+      return null;
     }
 
     map.on("pointermove", (evt) => {
@@ -1098,8 +1248,8 @@
         return;
       }
 
-      const source = wmsLayer.getSource();
-      if (wmsLayer.getVisible() && source && typeof source.getFeatureInfoUrl === "function") {
+      const activeEntries = getActiveWmsEntries();
+      if (activeEntries.length > 0) {
         const now = Date.now();
         const key = `${Math.round(evt.pixel[0] / 4)}_${Math.round(evt.pixel[1] / 4)}`;
         if (now - lastWmsHoverTime > 180 && key !== lastWmsHoverKey) {
@@ -1107,34 +1257,28 @@
           lastWmsHoverKey = key;
           const hoverCoord = evt.coordinate.slice();
 
-          fetchWmsFeatureInfo(hoverCoord, "application/json", (text) => {
-            if (!wmsLayer.getVisible()) return;
-            const parsed = parseWmsInfoText(text);
-            if (parsed && parsed.props) {
-              const keys = Object.keys(parsed.props).slice(0, 3);
-              const summary = keys.map((k) => `${k}: <strong>${parsed.props[k]}</strong>`).join(" | ");
-              map.getTargetElement().style.cursor = "pointer";
-              hoverEl.innerHTML = summary || `<strong>${WMS_CONFIG.displayName}</strong>`;
-              hoverEl.style.display = "block";
-              hoverOverlay.setPosition(hoverCoord);
-              return;
-            }
-            fetchWmsFeatureInfo(hoverCoord, "text/xml", (xmlText) => {
-              if (!wmsLayer.getVisible()) return;
-              const xmlParsed = parseWmsInfoText(xmlText);
-              if (xmlParsed && xmlParsed.props) {
-                const keys = Object.keys(xmlParsed.props).slice(0, 3);
-                const summary = keys.map((k) => `${k}: <strong>${xmlParsed.props[k]}</strong>`).join(" | ");
+          if (hoverAbortController) hoverAbortController.abort();
+          hoverAbortController = new AbortController();
+
+          queryFirstActiveWmsFeature(hoverCoord, ["application/json", "text/xml"], hoverAbortController.signal)
+            .then((result) => {
+              if (!result || result.aborted) {
+                if (!result) {
+                  map.getTargetElement().style.cursor = "";
+                  hoverEl.style.display = "none";
+                }
+                return;
+              }
+              const { entry, parsed } = result;
+              if (parsed.props) {
+                const keys = Object.keys(parsed.props).slice(0, 3);
+                const summary = keys.map((k) => `${k}: <strong>${parsed.props[k]}</strong>`).join(" | ");
                 map.getTargetElement().style.cursor = "pointer";
-                hoverEl.innerHTML = summary || `<strong>${WMS_CONFIG.displayName}</strong>`;
+                hoverEl.innerHTML = summary || `<strong>${entry.config.displayName}</strong>`;
                 hoverEl.style.display = "block";
                 hoverOverlay.setPosition(hoverCoord);
-              } else {
-                map.getTargetElement().style.cursor = "";
-                hoverEl.style.display = "none";
               }
-            }, { useHoverAbort: true });
-          }, { useHoverAbort: true });
+            });
         }
       } else {
         map.getTargetElement().style.cursor = "";
@@ -1152,33 +1296,29 @@
         return;
       }
 
-      const source = wmsLayer.getSource();
-      if (wmsLayer.getVisible() && source && typeof source.getFeatureInfoUrl === "function") {
+      if (getActiveWmsEntries().length > 0) {
         const [lon, lat] = ol.proj.toLonLat(evt.coordinate);
         const vn = wgs84ToVn2000(lon, lat);
         const copyStr = `VN-2000 X: ${vn.x.toFixed(2)}, Y: ${vn.y.toFixed(2)} | WGS-84: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-        fetchWmsFeatureInfo(evt.coordinate, "application/json", (text) => {
-          const parsed = parseWmsInfoText(text);
-          if (parsed && parsed.props) {
+
+        queryFirstActiveWmsFeature(evt.coordinate, ["application/json", "text/html"]).then((result) => {
+          if (!result) return;
+          const { entry, parsed } = result;
+          if (parsed.props) {
             popupContent.innerHTML = `
-              ${formatPropsTable(parsed.props, `Thuộc tính: ${WMS_CONFIG.displayName}`)}
+              ${formatPropsTable(parsed.props, `Thuộc tính: ${entry.config.displayName}`)}
               <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
             `;
             popupEl.style.display = "block";
             popupOverlay.setPosition(evt.coordinate);
-          } else {
-            fetchWmsFeatureInfo(evt.coordinate, "text/html", (htmlText) => {
-              const fallback = parseWmsInfoText(htmlText);
-              if (fallback && fallback.rawHtml) {
-                popupContent.innerHTML = `
-                  <div class="popup-title">Thuộc tính: ${WMS_CONFIG.displayName}</div>
-                  <div style="max-height:180px; overflow:auto; font-size:11.5px;">${fallback.rawHtml}</div>
-                  <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
-                `;
-                popupEl.style.display = "block";
-                popupOverlay.setPosition(evt.coordinate);
-              }
-            });
+          } else if (parsed.rawHtml) {
+            popupContent.innerHTML = `
+              <div class="popup-title">Thuộc tính: ${entry.config.displayName}</div>
+              <div style="max-height:180px; overflow:auto; font-size:11.5px;">${parsed.rawHtml}</div>
+              <button class="copy-btn" onclick='copyText(${JSON.stringify(copyStr)}, this)'>Sao chép tọa độ</button>
+            `;
+            popupEl.style.display = "block";
+            popupOverlay.setPosition(evt.coordinate);
           }
         });
       }
@@ -1335,51 +1475,120 @@
       searchDms();
     };
 
-    // 9. BẬT / TẮT LỚP GEOSERVER WMS (DÙNG CẤU HÌNH MẶC ĐỊNH)
-    const WMS_CONFIG = {
-      baseUrl: "http://localhost:8080/geoserver",
-      workspace: "Map_quyhoach",
-      layerName: "quyhoach-nuibahoa",
-      displayName: "Núi Bà Hỏa",
-      style: "qhnuibahoa-style"
-    };
-    const toggleWmsSwitch = document.getElementById("toggleWmsSwitch");
+    // 9. KHỞI TẠO & BẬT/TẮT NHIỀU LỚP GEOSERVER WMS THEO NHÓM (ACCORDION)
     const chkWms = document.getElementById("chkWms");
     const wmsBadge = document.getElementById("wmsBadge");
     const wmsStatus = document.getElementById("wmsStatus");
+    const wmsGroupsContainer = document.getElementById("wmsGroupsContainer");
 
-    function updateWmsState(on) {
-      if (on) {
-        const wmsUrl = `${WMS_CONFIG.baseUrl}/${WMS_CONFIG.workspace}/wms`;
-        const source = new ol.source.TileWMS({
-          url: wmsUrl,
-          params: {
-            LAYERS: `${WMS_CONFIG.workspace}:${WMS_CONFIG.layerName}`,
-            STYLES: WMS_CONFIG.style,
-            TILED: true,
-            FORMAT: "image/png",
-            TRANSPARENT: true
-          },
-          serverType: "geoserver"
-        });
-        wmsLayer.setSource(source);
-        wmsLayer.setVisible(true);
+    function updateWmsSummaryStatus() {
+      const activeNames = [];
+      wmsLayerMap.forEach((entry) => {
+        if (entry.olLayer.getVisible()) {
+          activeNames.push(entry.config.displayName);
+        }
+      });
+      const count = activeNames.length;
+      if (count > 0) {
         chkWms.checked = true;
-        toggleWmsSwitch.checked = true;
-        wmsBadge.innerText = "Đang bật";
+        wmsBadge.innerText = `${count} đang bật`;
         wmsBadge.style.color = "#22c55e";
-        wmsStatus.innerHTML = `<span class="status-dot"></span>Đang bật lớp: <strong>${WMS_CONFIG.displayName}</strong>`;
+        wmsStatus.innerHTML = `<span class="status-dot"></span>Đang bật <strong>${count}</strong> lớp: ${activeNames.join(", ")}`;
       } else {
-        wmsLayer.setVisible(false);
         chkWms.checked = false;
-        toggleWmsSwitch.checked = false;
-        wmsBadge.innerText = "Đang tắt";
+        wmsBadge.innerText = "0 đang bật";
         wmsBadge.style.color = "var(--muted)";
-        wmsStatus.innerHTML = `Đã tắt lớp: <strong>${WMS_CONFIG.displayName}</strong>`;
+        wmsStatus.innerHTML = `Chưa bật lớp quy hoạch nào.`;
       }
     }
 
-    toggleWmsSwitch.onchange = (e) => updateWmsState(e.target.checked);
+    function createWmsTileLayer(cfg) {
+      const wmsUrl = `${cfg.baseUrl}/${cfg.workspace}/wms`;
+      const params = {
+        LAYERS: `${cfg.workspace}:${cfg.layerName}`,
+        TILED: true,
+        FORMAT: "image/png",
+        TRANSPARENT: true
+      };
+      if (cfg.style) params.STYLES = cfg.style;
+
+      return new ol.layer.Tile({
+        visible: Boolean(cfg.visible),
+        source: new ol.source.TileWMS({
+          url: wmsUrl,
+          params,
+          serverType: "geoserver"
+        })
+      });
+    }
+
+    function renderWmsGroups() {
+      wmsGroupsContainer.innerHTML = "";
+      const olLayers = wmsLayerGroup.getLayers();
+      olLayers.clear();
+      wmsLayerMap.clear();
+
+      WMS_GROUPS.forEach((group) => {
+        const groupEl = document.createElement("div");
+        groupEl.className = "wms-group" + (group.expanded ? "" : " collapsed");
+
+        const headerBtn = document.createElement("button");
+        headerBtn.type = "button";
+        headerBtn.className = "wms-group-header";
+        headerBtn.innerHTML = `
+          <span class="wms-group-title">
+            <span class="wms-group-arrow">▼</span>
+            <span>${group.groupName}</span>
+          </span>
+          <span class="wms-group-count">${group.layers.length} lớp</span>
+        `;
+        headerBtn.onclick = () => {
+          groupEl.classList.toggle("collapsed");
+        };
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "wms-group-body";
+
+        group.layers.forEach((cfg) => {
+          const olLayer = createWmsTileLayer(cfg);
+          olLayers.push(olLayer);
+          wmsLayerMap.set(cfg.id, { config: cfg, olLayer });
+
+          const cardEl = document.createElement("div");
+          cardEl.className = "wms-layer-card";
+          cardEl.innerHTML = `
+            <div class="wms-toggle-row">
+              <div class="wms-layer-info">
+                <span class="wms-layer-label">${cfg.displayName}</span>
+                ${cfg.description ? `<span class="wms-layer-sub" title="${cfg.description}">${cfg.description}</span>` : ""}
+              </div>
+              <label class="switch-btn" title="Bật / Tắt lớp ${cfg.displayName}">
+                <input type="checkbox" id="switch_${cfg.id}" ${cfg.visible ? "checked" : ""} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          `;
+
+          const checkbox = cardEl.querySelector(`#switch_${cfg.id}`);
+          checkbox.onchange = (e) => {
+            const on = e.target.checked;
+            olLayer.setVisible(on);
+            if (on) wmsLayerGroup.setVisible(true);
+            updateWmsSummaryStatus();
+          };
+
+          bodyEl.appendChild(cardEl);
+        });
+
+        groupEl.appendChild(headerBtn);
+        groupEl.appendChild(bodyEl);
+        wmsGroupsContainer.appendChild(groupEl);
+      });
+
+      updateWmsSummaryStatus();
+    }
+
+    renderWmsGroups();
 
     // 10. QUẢN LÝ LỚP BẢN ĐỒ
     function bindLayerControl(chkId, rangeId, valId, layer) {
@@ -1392,7 +1601,7 @@
     }
     bindLayerControl("chkSatellite", "opSatellite", "valSatellite", satelliteLayer);
     bindLayerControl("chkParcels", "opParcels", "valParcels", parcelLayer);
-    bindLayerControl("chkWms", "opWms", "valWms", wmsLayer);
+    bindLayerControl("chkWms", "opWms", "valWms", wmsLayerGroup);
 
     // 11. CÔNG CỤ ĐO KHOẢNG CÁCH & DIỆN TÍCH
     function startMeasure(type) {
